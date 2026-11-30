@@ -100,40 +100,36 @@ fn parse_game(input: &str) -> (Vec<i32>, Vec<Board>) {
     (nums, boards)
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 4)]
-pub struct Day04;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (nums, mut boards) = parse_game(input);
 
-impl Solution for Day04 {
-    fn part_one(&self, input: &str) -> aoc::AocResult {
-        let (nums, mut boards) = parse_game(input);
-
-        for num in nums.iter() {
-            for board in boards.iter_mut() {
-                if board.mark(*num) {
-                    return Ok(Box::new(board.unmarked_sum() * num));
-                }
+    for num in nums.iter() {
+        for board in boards.iter_mut() {
+            if board.mark(*num) {
+                return board.unmarked_sum() * num;
             }
         }
-
-        Ok(Box::new(0))
     }
 
-    fn part_two(&self, input: &str) -> aoc::AocResult {
-        let (nums, mut boards) = parse_game(input);
+    0
+}
 
-        let mut last_winner_score = 0;
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (nums, mut boards) = parse_game(input);
 
-        for num in nums.iter() {
-            for board in boards.iter_mut() {
-                if board.mark(*num) {
-                    last_winner_score = board.unmarked_sum() * num;
-                }
+    let mut last_winner_score = 0;
+
+    for num in nums.iter() {
+        for board in boards.iter_mut() {
+            if board.mark(*num) {
+                last_winner_score = board.unmarked_sum() * num;
             }
         }
-
-        Ok(Box::new(last_winner_score))
     }
+
+    last_winner_score
 }
 
 #[test]
@@ -157,6 +153,6 @@ fn test() {
 18  8 23 26 20
 22 11 13  6  5
  2  0 12  3  7";
-    assert_solution!(Day04.part_one, input, "4512");
-    assert_solution!(Day04.part_two, input, "1924");
+    assert_solution!(part_one, input, "4512");
+    assert_solution!(part_two, input, "1924");
 }

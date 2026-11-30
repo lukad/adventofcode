@@ -11,35 +11,31 @@ use nom::{
     sequence::{preceded, terminated},
 };
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 14)]
-pub struct Day14;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (_, paths) = parse_paths(input).finish().unwrap();
+    let mut map = Map::from(paths);
 
-impl Solution for Day14 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (_, paths) = parse_paths(input).finish().unwrap();
-        let mut map = Map::from(paths);
-
-        let mut steps = 0;
-        while map.simulate_sand((500, 0)) {
-            steps += 1;
-        }
-
-        Ok(Box::new(steps))
+    let mut steps = 0;
+    while map.simulate_sand((500, 0)) {
+        steps += 1;
     }
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let (_, paths) = parse_paths(input).finish().unwrap();
-        let mut map = Map::from(paths);
-        map.add_floor(-100..1000, map.max_y + 2);
+    steps
+}
 
-        let mut steps = 0;
-        while map.simulate_sand((500, 0)) {
-            steps += 1;
-        }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (_, paths) = parse_paths(input).finish().unwrap();
+    let mut map = Map::from(paths);
+    map.add_floor(-100..1000, map.max_y + 2);
 
-        Ok(Box::new(steps))
+    let mut steps = 0;
+    while map.simulate_sand((500, 0)) {
+        steps += 1;
     }
+
+    steps
 }
 
 #[derive(Clone)]
@@ -127,6 +123,6 @@ fn parse_paths(i: &str) -> IResult<&str, Vec<Vec<(i32, i32)>>> {
 #[test]
 fn test() {
     let input = "498,4 -> 498,6 -> 496,6\n503,4 -> 502,4 -> 502,9 -> 494,9\n";
-    assert_solution!(Day14.part_one, input, "24");
-    assert_solution!(Day14.part_two, input, "93");
+    assert_solution!(part_one, input, "24");
+    assert_solution!(part_two, input, "93");
 }

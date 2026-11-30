@@ -6,15 +6,15 @@ mod util;
 
 use aoc::*;
 use clap::Parser;
-use std::{collections::HashMap, io::Read, path::PathBuf, str::FromStr, time::Instant};
+use std::{io::Read, path::PathBuf, process::exit, str::FromStr, time::Instant};
 
 #[derive(Debug, Parser)]
 #[clap(author = "Luka Dornhecker")]
 struct Opts {
     #[clap(short, long)]
-    year: usize,
+    year: u16,
     #[clap(short, long)]
-    day: usize,
+    day: u8,
     #[clap(short, long)]
     part: Part,
     #[clap(short, long)]
@@ -22,18 +22,16 @@ struct Opts {
     input: PathBuf,
 }
 
-type Date = (usize, usize);
-
 fn main() {
     let opts = Opts::parse();
 
-    let mut solutions: HashMap<Date, _> = HashMap::new();
-
-    for solution in inventory::iter::<&dyn Solution> {
-        solutions.insert((solution.year(), solution.day()), solution);
-    }
-
-    let solution = solutions.get(&(opts.year, opts.day)).unwrap();
+    let Some(solver) = aoc::find(opts.year, opts.day, opts.part) else {
+        eprintln!(
+            "No solution for {} day {} part {:?}",
+            opts.year, opts.day, opts.part
+        );
+        exit(1);
+    };
 
     let mut input = String::new();
     if opts.input == PathBuf::from_str("-").unwrap() {
@@ -43,12 +41,25 @@ fn main() {
     }
 
     let start = Instant::now();
-    let output = solution.solve(&input, opts.part).unwrap();
+    let output = (solver.solve)(&input);
     let took = Instant::now().duration_since(start);
 
     println!("{}", output);
 
     if opts.bench {
         eprintln!("Took {:?}", took);
+    }
+}
+
+#[test]
+fn solvers_are_unique() {
+    let mut seen = std::collections::HashSet::new();
+    for s in aoc::solvers() {
+        assert!(
+            seen.insert((s.year, s.day, s.part as u8)),
+            "{} registers part {:?} more than once",
+            s.module,
+            s.part
+        );
     }
 }

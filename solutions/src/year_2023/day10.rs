@@ -7,10 +7,6 @@ use aoc::*;
 use itertools::Itertools;
 use parse_display::{Display, FromStr};
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 10)]
-pub struct Day10;
-
 #[derive(Display, FromStr, PartialEq)]
 enum Pipe {
     #[display("|")]
@@ -83,50 +79,50 @@ fn find_path(start: (i32, i32), grid: &BTreeMap<(i32, i32), Pipe>) -> Vec<(i32, 
     path
 }
 
-impl Solution for Day10 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (grid, start) = parse(input);
-        let path = find_path(start, &grid);
-        Ok(Box::new(path.len() / 2))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (grid, start) = parse(input);
+    let path = find_path(start, &grid);
+    path.len() / 2
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let (grid, start) = parse(input);
-        let path = find_path(start, &grid);
-        let path: HashSet<(i32, i32)> = HashSet::from_iter(path);
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (grid, start) = parse(input);
+    let path = find_path(start, &grid);
+    let path: HashSet<(i32, i32)> = HashSet::from_iter(path);
 
-        let (min_x, max_x) = path.iter().map(|(x, _)| *x).minmax().into_option().unwrap();
-        let (min_y, max_y) = path.iter().map(|(_, y)| *y).minmax().into_option().unwrap();
+    let (min_x, max_x) = path.iter().map(|(x, _)| *x).minmax().into_option().unwrap();
+    let (min_y, max_y) = path.iter().map(|(_, y)| *y).minmax().into_option().unwrap();
 
-        let mut count = 0;
+    let mut count = 0;
 
-        for y in min_y..=max_y {
-            for x in min_x..=max_x {
-                if path.contains(&(x, y)) {
-                    continue;
-                }
+    for y in min_y..=max_y {
+        for x in min_x..=max_x {
+            if path.contains(&(x, y)) {
+                continue;
+            }
 
-                let mut crossings = 0;
-                let (mut x2, mut y2) = (x, y);
-                while x2 <= max_x && y2 <= max_y {
-                    if path.contains(&(x2, y2)) {
-                        let c = grid.get(&(x2, y2)).unwrap();
-                        if c != &Pipe::NorthEast && c != &Pipe::SouthWest {
-                            crossings += 1;
-                        }
+            let mut crossings = 0;
+            let (mut x2, mut y2) = (x, y);
+            while x2 <= max_x && y2 <= max_y {
+                if path.contains(&(x2, y2)) {
+                    let c = grid.get(&(x2, y2)).unwrap();
+                    if c != &Pipe::NorthEast && c != &Pipe::SouthWest {
+                        crossings += 1;
                     }
-                    x2 += 1;
-                    y2 += 1;
                 }
+                x2 += 1;
+                y2 += 1;
+            }
 
-                if crossings % 2 == 1 {
-                    count += 1;
-                }
+            if crossings % 2 == 1 {
+                count += 1;
             }
         }
-
-        Ok(Box::new(count))
     }
+
+    count
 }
 
 #[test]
@@ -147,6 +143,6 @@ L---JF-JLJ.||-FJLJJ7
 7-L-JL7||F7|L7F-7F7|
 L.L7LFJ|||||FJL7||LJ
 L7JLJL-JLJLJL--JLJ.L";
-    assert_solution!(Day10.part_one, input, "8");
-    assert_solution!(Day10.part_two, input2, "10");
+    assert_solution!(part_one, input, "8");
+    assert_solution!(part_two, input2, "10");
 }

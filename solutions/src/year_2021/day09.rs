@@ -87,18 +87,14 @@ impl HeightMap {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 9)]
-pub struct Day09;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    HeightMap::from(input).risk()
+}
 
-impl Solution for Day09 {
-    fn part_one(&self, input: &str) -> AocResult {
-        Ok(Box::new(HeightMap::from(input).risk()))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        Ok(Box::new(HeightMap::from(input).basins()))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    HeightMap::from(input).basins()
 }
 
 #[test]
@@ -108,6 +104,6 @@ fn test() {
 9856789892
 8767896789
 9899965678";
-    assert_solution!(Day09.part_one, input, "15");
-    assert_solution!(Day09.part_two, input, "1134");
+    assert_solution!(part_one, input, "15");
+    assert_solution!(part_two, input, "1134");
 }

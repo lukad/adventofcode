@@ -1,10 +1,6 @@
 use aoc::*;
 use itertools::Itertools;
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 11)]
-pub struct Day11;
-
 fn parse(input: &str) -> Vec<(i64, i64)> {
     let mut galaxies = vec![];
     for (y, line) in input.lines().enumerate() {
@@ -91,26 +87,27 @@ fn solve(
     sum
 }
 
-impl Solution for Day11 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let universe = parse(input);
-        let (expanded_columns, expanded_rows) = expansions(&universe);
-        let sum = solve(universe, expanded_rows, expanded_columns, 2);
-        Ok(Box::new(sum))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        #[cfg(test)]
-        let expand_to = 10;
-        #[cfg(not(test))]
-        let expand_to = 1_000_000;
-
-        let universe = parse(input);
-        let (expanded_columns, expanded_rows) = expansions(&universe);
-        let sum = solve(universe, expanded_rows, expanded_columns, expand_to);
-        Ok(Box::new(sum))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let universe = parse(input);
+    let (expanded_columns, expanded_rows) = expansions(&universe);
+    
+    solve(universe, expanded_rows, expanded_columns, 2)
 }
+
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    #[cfg(test)]
+    let expand_to = 10;
+    #[cfg(not(test))]
+    let expand_to = 1_000_000;
+
+    let universe = parse(input);
+    let (expanded_columns, expanded_rows) = expansions(&universe);
+    
+    solve(universe, expanded_rows, expanded_columns, expand_to)
+}
+
 #[test]
 fn test() {
     let input = "...#......
@@ -123,6 +120,6 @@ fn test() {
 ..........
 .......#..
 #...#.....";
-    assert_solution!(Day11.part_one, input, "374");
-    assert_solution!(Day11.part_two, input, "1030");
+    assert_solution!(part_one, input, "374");
+    assert_solution!(part_two, input, "1030");
 }

@@ -45,45 +45,41 @@ impl Map {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 5)]
-pub struct Day05;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (seeds, _) = input.split_once('\n').unwrap();
+    let seeds = seeds
+        .split_ascii_whitespace()
+        .skip(1)
+        .map(|seed| seed.parse::<isize>().unwrap());
+    let maps = input.split("\n\n").map(Map::parse).collect::<Vec<_>>();
+    
+    seeds
+        .into_iter()
+        .map(|seed| maps.iter().fold(seed, |acc, map| map.convert(acc)))
+        .min()
+        .unwrap()
+}
 
-impl Solution for Day05 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (seeds, _) = input.split_once('\n').unwrap();
-        let seeds = seeds
-            .split_ascii_whitespace()
-            .skip(1)
-            .map(|seed| seed.parse::<isize>().unwrap());
-        let maps = input.split("\n\n").map(Map::parse).collect::<Vec<_>>();
-        let min_location = seeds
-            .into_iter()
-            .map(|seed| maps.iter().fold(seed, |acc, map| map.convert(acc)))
-            .min()
-            .unwrap();
-        Ok(Box::new(min_location))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let (seeds, _) = input.split_once('\n').unwrap();
-        let seeds = seeds
-            .split_ascii_whitespace()
-            .skip(1)
-            .map(|seed| seed.parse::<isize>().unwrap())
-            .collect::<Vec<_>>();
-        let seeds = seeds
-            .chunks(2)
-            .flat_map(|arr| arr[0]..arr[0] + arr[1])
-            .collect::<Vec<_>>();
-        let maps = input.split("\n\n").map(Map::parse).collect::<Vec<_>>();
-        let min_location = seeds
-            .into_par_iter()
-            .map(|seed| maps.iter().fold(seed, |acc, map| map.convert(acc)))
-            .min()
-            .unwrap();
-        Ok(Box::new(min_location))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (seeds, _) = input.split_once('\n').unwrap();
+    let seeds = seeds
+        .split_ascii_whitespace()
+        .skip(1)
+        .map(|seed| seed.parse::<isize>().unwrap())
+        .collect::<Vec<_>>();
+    let seeds = seeds
+        .chunks(2)
+        .flat_map(|arr| arr[0]..arr[0] + arr[1])
+        .collect::<Vec<_>>();
+    let maps = input.split("\n\n").map(Map::parse).collect::<Vec<_>>();
+    
+    seeds
+        .into_par_iter()
+        .map(|seed| maps.iter().fold(seed, |acc, map| map.convert(acc)))
+        .min()
+        .unwrap()
 }
 
 #[test]
@@ -121,6 +117,6 @@ temperature-to-humidity map:
 humidity-to-location map:
 60 56 37
 56 93 4";
-    assert_solution!(Day05.part_one, input, "35");
-    assert_solution!(Day05.part_two, input, "46");
+    assert_solution!(part_one, input, "35");
+    assert_solution!(part_two, input, "46");
 }

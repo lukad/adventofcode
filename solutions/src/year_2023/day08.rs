@@ -3,10 +3,6 @@ use std::collections::BTreeMap;
 
 use crate::util::LcmExt;
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 8)]
-pub struct Day08;
-
 fn hash(s: &str) -> u32 {
     let bytes = s.as_bytes();
     let tag = match bytes[2] {
@@ -53,27 +49,27 @@ where
     i
 }
 
-impl Solution for Day08 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (dirs, map) = parse(input);
-        let steps = solve(hash("AAA"), &map, dirs.into_iter().cycle());
-        Ok(Box::new(steps))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (dirs, map) = parse(input);
+    
+    solve(hash("AAA"), &map, dirs.into_iter().cycle())
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let (dirs, map) = parse(input);
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (dirs, map) = parse(input);
 
-        let steps = map
-            .keys()
-            .cloned()
-            .filter(|key| *key & 0b0000_0001 != 0)
-            .map(|key| solve(key, &map, dirs.clone().into_iter().cycle()))
-            .collect::<Vec<_>>();
+    let steps = map
+        .keys()
+        .cloned()
+        .filter(|key| *key & 0b0000_0001 != 0)
+        .map(|key| solve(key, &map, dirs.clone().into_iter().cycle()))
+        .collect::<Vec<_>>();
 
-        let lcm: u64 = steps.into_iter().lcm();
+    let lcm: u64 = steps.into_iter().lcm();
 
-        Ok(Box::new(lcm))
-    }
+    lcm
 }
 
 #[test]
@@ -98,6 +94,6 @@ ZZZ = (ZZZ, ZZZ)";
 22C = (22Z, 22Z)
 22Z = (22B, 22B)
 XXX = (XXX, XXX)";
-    assert_solution!(Day08.part_one, input, "2");
-    assert_solution!(Day08.part_two, input2, "6");
+    assert_solution!(part_one, input, "2");
+    assert_solution!(part_two, input2, "6");
 }

@@ -2,19 +2,16 @@ use std::cmp::Reverse;
 
 use aoc::*;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 1)]
-pub struct Day01;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let sums = sum_calories(input);
+    sums.first().unwrap().to_owned()
+}
 
-impl Solution for Day01 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let sums = sum_calories(input);
-        Ok(Box::new(sums.first().unwrap().to_owned()))
-    }
-    fn part_two(&self, input: &str) -> AocResult {
-        let sums = sum_calories(input);
-        Ok(Box::new(sums.iter().take(3).sum::<usize>()))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let sums = sum_calories(input);
+    sums.iter().take(3).sum::<usize>()
 }
 
 fn sum_calories(input: &str) -> Vec<usize> {
@@ -48,6 +45,6 @@ fn test() {
 9000
 
 10000";
-    assert_solution!(Day01.part_one, input, "24000");
-    assert_solution!(Day01.part_two, input, "45000");
+    assert_solution!(part_one, input, "24000");
+    assert_solution!(part_two, input, "45000");
 }

@@ -7,10 +7,6 @@ use parse_display::{Display, FromStr};
 #[display("move {0} from {1} to {2}")]
 pub struct Instruction(usize, usize, usize);
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 5)]
-pub struct Day05;
-
 pub trait Transpose<T> {
     fn transpose(self) -> Vec<Vec<T>>;
 }
@@ -26,37 +22,37 @@ where
     }
 }
 
-impl Solution for Day05 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (instructions, mut stacks) = fun_name(input);
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (instructions, mut stacks) = fun_name(input);
 
-        for Instruction(count, from, to) in instructions {
-            for _ in 0..count {
-                if let Some(item) = stacks[from - 1].pop() {
-                    stacks[to - 1].push(item)
-                }
+    for Instruction(count, from, to) in instructions {
+        for _ in 0..count {
+            if let Some(item) = stacks[from - 1].pop() {
+                stacks[to - 1].push(item)
             }
         }
-
-        let result: String = stacks.iter().filter_map(|x| x.last()).collect();
-        Ok(Box::new(result))
     }
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let (instructions, mut stacks) = fun_name(input);
+    let result: String = stacks.iter().filter_map(|x| x.last()).collect();
+    result
+}
 
-        for Instruction(count, from, to) in instructions {
-            let insert_position = stacks[to - 1].len();
-            for _ in 0..count {
-                if let Some(item) = stacks[from - 1].pop() {
-                    stacks[to - 1].insert(insert_position, item)
-                }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (instructions, mut stacks) = fun_name(input);
+
+    for Instruction(count, from, to) in instructions {
+        let insert_position = stacks[to - 1].len();
+        for _ in 0..count {
+            if let Some(item) = stacks[from - 1].pop() {
+                stacks[to - 1].insert(insert_position, item)
             }
         }
-
-        let result: String = stacks.iter().filter_map(|x| x.last()).collect();
-        Ok(Box::new(result))
     }
+
+    let result: String = stacks.iter().filter_map(|x| x.last()).collect();
+    result
 }
 
 fn fun_name(input: &str) -> (Vec<Instruction>, Vec<Vec<char>>) {
@@ -90,6 +86,6 @@ move 1 from 2 to 1\n\
 move 3 from 1 to 3\n\
 move 2 from 2 to 1\n\
 move 1 from 1 to 2\n";
-    assert_solution!(Day05.part_one, input, "CMZ");
-    assert_solution!(Day05.part_two, input, "MCD");
+    assert_solution!(part_one, input, "CMZ");
+    assert_solution!(part_two, input, "MCD");
 }

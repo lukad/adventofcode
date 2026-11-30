@@ -18,10 +18,6 @@ impl Cell {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 24)]
-pub struct Day24;
-
 struct Valley {
     cells: Vec<Vec<Cell>>,
     width: usize,
@@ -110,24 +106,24 @@ fn bfs(valley: &mut Valley, start: IVec2, goal: IVec2) -> usize {
     }
 }
 
-impl Solution for Day24 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let mut valley = parse_valley(input);
-        let start = valley.start;
-        let goal = valley.end;
-        let steps = bfs(&mut valley, start, goal);
-        Ok(Box::new(steps))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let mut valley = parse_valley(input);
+    let start = valley.start;
+    let goal = valley.end;
+    
+    bfs(&mut valley, start, goal)
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut valley = parse_valley(input);
-        let start = valley.start;
-        let goal = valley.end;
-        let mut steps = bfs(&mut valley, start, goal);
-        steps += bfs(&mut valley, goal, start) + 1;
-        steps += bfs(&mut valley, start, goal) + 1;
-        Ok(Box::new(steps))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut valley = parse_valley(input);
+    let start = valley.start;
+    let goal = valley.end;
+    let mut steps = bfs(&mut valley, start, goal);
+    steps += bfs(&mut valley, goal, start) + 1;
+    steps += bfs(&mut valley, start, goal) + 1;
+    steps
 }
 
 fn parse_valley(input: &str) -> Valley {
@@ -167,6 +163,6 @@ fn parse_valley(input: &str) -> Valley {
 #[test]
 fn test() {
     let input = "#.######\n#>>.<^<#\n#.<..<<#\n#>v.><>#\n#<^v^^>#\n######.#\n";
-    assert_solution!(Day24.part_one, input, "18");
-    assert_solution!(Day24.part_two, input, "54");
+    assert_solution!(part_one, input, "18");
+    assert_solution!(part_two, input, "54");
 }

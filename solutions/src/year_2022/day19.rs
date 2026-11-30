@@ -199,52 +199,48 @@ fn dfs(state: &State, bp: &Blueprint, current: u8, max: &mut u8, cache: &mut Cac
     best
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 19)]
-pub struct Day19;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let lines = input.lines().collect::<Vec<&str>>();
+    let result: u64 = lines
+        .par_iter()
+        .enumerate()
+        .map(|(i, line)| {
+            let bp = Blueprint::parse(line);
+            let state = State::new(24);
+            let mut max = 0;
+            let score = dfs(&state, &bp, 0, &mut max, &mut HashMap::new()) as u64;
+            score * (i + 1) as u64
+        })
+        .sum();
+    result
+}
 
-impl Solution for Day19 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let lines = input.lines().collect::<Vec<&str>>();
-        let result: u64 = lines
-            .par_iter()
-            .enumerate()
-            .map(|(i, line)| {
-                let bp = Blueprint::parse(line);
-                let state = State::new(24);
-                let mut max = 0;
-                let score = dfs(&state, &bp, 0, &mut max, &mut HashMap::new()) as u64;
-                score * (i + 1) as u64
-            })
-            .sum();
-        Ok(Box::new(result))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let lines = input.lines().collect::<Vec<&str>>();
-        let result: u64 = lines
-            .par_iter()
-            .take(3)
-            .map(|line| {
-                let bp = Blueprint::parse(line);
-                let state = State::new(32);
-                let mut max = 0;
-                dfs(&state, &bp, 0, &mut max, &mut HashMap::new()) as u64
-            })
-            .product();
-        Ok(Box::new(result))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let lines = input.lines().collect::<Vec<&str>>();
+    let result: u64 = lines
+        .par_iter()
+        .take(3)
+        .map(|line| {
+            let bp = Blueprint::parse(line);
+            let state = State::new(32);
+            let mut max = 0;
+            dfs(&state, &bp, 0, &mut max, &mut HashMap::new()) as u64
+        })
+        .product();
+    result
 }
 
 #[test]
 fn test() {
     let input = "Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.\nBlueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsidian robot costs 3 ore and 8 clay. Each geode robot costs 3 ore and 12 obsidian.";
-    assert_solution!(Day19.part_one, input, "33");
+    assert_solution!(part_one, input, "33");
 }
 
 #[test]
 #[cfg_attr(not(feature = "slow-tests"), ignore)]
 fn slow_tests() {
     let input = "Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.\nBlueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsidian robot costs 3 ore and 8 clay. Each geode robot costs 3 ore and 12 obsidian.";
-    assert_solution!(Day19.part_two, input, "3472"); //too slow in debug mode
+    assert_solution!(part_two, input, "3472"); //too slow in debug mode
 }

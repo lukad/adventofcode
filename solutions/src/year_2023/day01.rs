@@ -56,18 +56,14 @@ fn solve2(input: &str) -> usize {
         .sum()
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 1)]
-pub struct Day01;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    solve(input)
+}
 
-impl Solution for Day01 {
-    fn part_one(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(input)))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve2(input)))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    solve2(input)
 }
 
 #[test]
@@ -83,6 +79,6 @@ xtwone3four
 4nineeightseven2
 zoneight234
 7pqrstsixteen";
-    assert_solution!(Day01.part_one, input1, "142");
-    assert_solution!(Day01.part_two, input2, "281");
+    assert_solution!(part_one, input1, "142");
+    assert_solution!(part_two, input2, "281");
 }

@@ -1,22 +1,18 @@
 use aoc::*;
 use itertools::Itertools;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 6)]
-pub struct Day06;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let chars = input.chars().collect::<Vec<_>>();
+    
+    solve(&chars, 4)
+}
 
-impl Solution for Day06 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let chars = input.chars().collect::<Vec<_>>();
-        let message_start = solve(&chars, 4);
-        Ok(Box::new(message_start))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let chars = input.chars().collect::<Vec<_>>();
-        let message_start = solve(&chars, 14);
-        Ok(Box::new(message_start))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let chars = input.chars().collect::<Vec<_>>();
+    
+    solve(&chars, 14)
 }
 
 fn solve(chars: &[char], window_size: usize) -> usize {
@@ -31,6 +27,6 @@ fn solve(chars: &[char], window_size: usize) -> usize {
 #[test]
 fn test() {
     let input = "mjqjpqmgbljsphdztnvjfqwrcgsmlb";
-    assert_solution!(Day06.part_one, input, "7");
-    assert_solution!(Day06.part_two, input, "19");
+    assert_solution!(part_one, input, "7");
+    assert_solution!(part_two, input, "19");
 }

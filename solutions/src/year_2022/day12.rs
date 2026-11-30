@@ -3,10 +3,6 @@ use std::collections::HashMap;
 use aoc::*;
 use pathfinding::prelude::dijkstra;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 12)]
-pub struct Day12;
-
 #[derive(Debug)]
 struct HeightMap {
     start: (i32, i32),
@@ -64,33 +60,32 @@ impl HeightMap {
     }
 }
 
-impl Solution for Day12 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let heightmap = HeightMap::from(input);
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let heightmap = HeightMap::from(input);
 
-        heightmap
-            .shortest_path(&heightmap.start, &heightmap.end)
-            .map(|path| Box::new(path.1) as Box<dyn std::fmt::Display>)
-            .ok_or_else(|| Error::Other("No path found".into()))
-    }
+    heightmap
+        .shortest_path(&heightmap.start, &heightmap.end)
+        .map(|path| path.1)
+        .expect("No path found")
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let heightmap = HeightMap::from(input);
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let heightmap = HeightMap::from(input);
 
-        heightmap
-            .map
-            .iter()
-            .filter(|(_pos, height)| **height == 1 || **height == 0)
-            .map(|(pos, _)| pos)
-            .filter_map(|start| {
-                heightmap
-                    .shortest_path(start, &heightmap.end)
-                    .map(|path| path.1)
-            })
-            .min()
-            .map(|length| Box::new(length) as Box<dyn std::fmt::Display>)
-            .ok_or_else(|| Error::Other("No path found".into()))
-    }
+    heightmap
+        .map
+        .iter()
+        .filter(|(_pos, height)| **height == 1 || **height == 0)
+        .map(|(pos, _)| pos)
+        .filter_map(|start| {
+            heightmap
+                .shortest_path(start, &heightmap.end)
+                .map(|path| path.1)
+        })
+        .min()
+        .unwrap()
 }
 
 #[test]
@@ -100,6 +95,6 @@ abcryxxl
 accszExk
 acctuvwj
 abdefghi";
-    assert_solution!(Day12.part_one, input, "31");
-    assert_solution!(Day12.part_two, input, "29");
+    assert_solution!(part_one, input, "31");
+    assert_solution!(part_two, input, "29");
 }

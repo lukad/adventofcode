@@ -24,64 +24,57 @@ const PART_2_MAX_HEIGHT: i64 = 20;
 
 type Pos = (i64, i64);
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 15)]
-pub struct Day15;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (_, report) = parse_report(input).finish().unwrap();
 
-impl Solution for Day15 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (_, report) = parse_report(input).finish().unwrap();
+    let y = PART_1_Y;
 
-        let y = PART_1_Y;
-        let count = PART_1_RANGE
-            .into_par_iter()
-            .filter(|&x| {
-                let mut covered = true;
-                for &((sx, sy), (bx, by)) in report.iter() {
-                    if (x, y) == (bx, by) {
-                        covered = true;
-                        break;
-                    }
-                    if distance(sx, sy, x, y) <= distance(sx, sy, bx, by) {
-                        covered = false;
-                        break;
-                    }
+    PART_1_RANGE
+        .into_par_iter()
+        .filter(|&x| {
+            let mut covered = true;
+            for &((sx, sy), (bx, by)) in report.iter() {
+                if (x, y) == (bx, by) {
+                    covered = true;
+                    break;
                 }
-                !covered
-            })
-            .count();
-
-        Ok(Box::new(count))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let (_, report) = parse_report(input).finish().unwrap();
-
-        let result = (0..=PART_2_MAX_HEIGHT).into_par_iter().find_map_any(|y| {
-            let mut x = 0;
-            while x <= PART_2_MAX_HEIGHT {
-                x += 1;
-                if report.iter().all(|&((sx, sy), (bx, by))| {
-                    let beacon_distance = distance(sx, sy, bx, by);
-                    let source_distance = distance(sx, sy, x, y);
-                    if source_distance > beacon_distance {
-                        true
-                    } else {
-                        let dy = (sy - y).abs();
-                        x = x.max(sx + (beacon_distance - dy));
-                        false
-                    }
-                }) {
-                    return Some(4000000 * x + y);
+                if distance(sx, sy, x, y) <= distance(sx, sy, bx, by) {
+                    covered = false;
+                    break;
                 }
             }
-            None
-        });
+            !covered
+        })
+        .count()
+}
 
-        result
-            .map(|freq| Box::new(freq) as Box<dyn std::fmt::Display>)
-            .ok_or_else(|| Error::Other("No tuning frequency found".to_string()))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (_, report) = parse_report(input).finish().unwrap();
+
+    let result = (0..=PART_2_MAX_HEIGHT).into_par_iter().find_map_any(|y| {
+        let mut x = 0;
+        while x <= PART_2_MAX_HEIGHT {
+            x += 1;
+            if report.iter().all(|&((sx, sy), (bx, by))| {
+                let beacon_distance = distance(sx, sy, bx, by);
+                let source_distance = distance(sx, sy, x, y);
+                if source_distance > beacon_distance {
+                    true
+                } else {
+                    let dy = (sy - y).abs();
+                    x = x.max(sx + (beacon_distance - dy));
+                    false
+                }
+            }) {
+                return Some(4000000 * x + y);
+            }
+        }
+        None
+    });
+
+    result.unwrap()
 }
 
 #[inline(always)]
@@ -126,6 +119,6 @@ Sensor at x=16, y=7: closest beacon is at x=15, y=3
 Sensor at x=14, y=3: closest beacon is at x=15, y=3
 Sensor at x=20, y=1: closest beacon is at x=15, y=3
 ";
-    assert_solution!(Day15.part_one, input, "26");
-    assert_solution!(Day15.part_two, input, "56000011");
+    assert_solution!(part_one, input, "26");
+    assert_solution!(part_two, input, "56000011");
 }

@@ -8,10 +8,6 @@ use nom::{
     multi::many1,
 };
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 22)]
-pub struct Day22;
-
 #[derive(Debug, Clone)]
 enum Move {
     Left,
@@ -28,20 +24,20 @@ fn parse_moves(input: &str) -> IResult<&str, Vec<Move>> {
     .parse(input)
 }
 
-impl Solution for Day22 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let (map, moves, _face_size) = parse_input(input);
-        let password = walk(&map, &moves, wrap);
-        Ok(Box::new(password))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let (map, moves, _face_size) = parse_input(input);
+    
+    walk(&map, &moves, wrap)
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let (map, moves, face_size) = parse_input(input);
-        let password = walk(&map, &moves, |map, pos, dir| {
-            wrap_cube(map, pos, dir, face_size)
-        });
-        Ok(Box::new(password))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let (map, moves, face_size) = parse_input(input);
+    
+    walk(&map, &moves, |map, pos, dir| {
+        wrap_cube(map, pos, dir, face_size)
+    })
 }
 
 fn wrap_cube(_map: &[Vec<char>], pos: IVec2, dir: IVec2, face_size: usize) -> (IVec2, IVec2) {
@@ -177,6 +173,6 @@ fn test() {
         ......#.
 
 10R5L5R10L4R5L5";
-    assert_solution!(Day22.part_one, input, "6032");
-    assert_solution!(Day22.part_two, input, "5031");
+    assert_solution!(part_one, input, "6032");
+    assert_solution!(part_two, input, "5031");
 }

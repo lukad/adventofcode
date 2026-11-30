@@ -3,10 +3,6 @@ use std::collections::HashMap;
 use aoc::*;
 use itertools::Itertools;
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 12)]
-pub struct Day12;
-
 fn solve(
     cache: &mut HashMap<(usize, usize, usize), usize>,
     springs: &[u8],
@@ -55,31 +51,32 @@ fn solve(
     arrangements
 }
 
-impl Solution for Day12 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let mut sum = 0;
-        for line in input.lines() {
-            let (springs, groups) = line.split_once(' ').unwrap();
-            let groups = groups.split(',').map(|x| x.parse().unwrap()).collect_vec();
-            sum += solve(&mut HashMap::new(), springs.as_bytes(), None, &groups);
-        }
-
-        Ok(Box::new(sum))
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let mut sum = 0;
+    for line in input.lines() {
+        let (springs, groups) = line.split_once(' ').unwrap();
+        let groups = groups.split(',').map(|x| x.parse().unwrap()).collect_vec();
+        sum += solve(&mut HashMap::new(), springs.as_bytes(), None, &groups);
     }
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut sum = 0;
-        for line in input.lines() {
-            let (springs, groups) = line.split_once(' ').unwrap();
-            let springs = (0..5).map(|_| springs).join("?");
-            let groups = groups.split(',').map(|x| x.parse().unwrap()).collect_vec();
-            let groups = (0..5).flat_map(|_| &groups).copied().collect::<Vec<_>>();
-            sum += solve(&mut HashMap::new(), springs.as_bytes(), None, &groups);
-        }
-
-        Ok(Box::new(sum))
-    }
+    sum
 }
+
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut sum = 0;
+    for line in input.lines() {
+        let (springs, groups) = line.split_once(' ').unwrap();
+        let springs = (0..5).map(|_| springs).join("?");
+        let groups = groups.split(',').map(|x| x.parse().unwrap()).collect_vec();
+        let groups = (0..5).flat_map(|_| &groups).copied().collect::<Vec<_>>();
+        sum += solve(&mut HashMap::new(), springs.as_bytes(), None, &groups);
+    }
+
+    sum
+}
+
 #[test]
 fn test() {
     let input = "???.### 1,1,3
@@ -88,6 +85,6 @@ fn test() {
 ????.#...#... 4,1,1
 ????.######..#####. 1,6,5
 ?###???????? 3,2,1";
-    assert_solution!(Day12.part_one, input, "21");
-    assert_solution!(Day12.part_two, input, "525152");
+    assert_solution!(part_one, input, "21");
+    assert_solution!(part_two, input, "525152");
 }

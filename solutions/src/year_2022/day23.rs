@@ -160,25 +160,21 @@ fn show_elves(elves: &Elves) {
     println!();
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 23)]
-pub struct Day23;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let mut elves = parse_elves(input);
+    simulate(&mut elves, 10)
+}
 
-impl Solution for Day23 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let mut elves = parse_elves(input);
-        Ok(Box::new(simulate(&mut elves, 10)))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut elves = parse_elves(input);
-        Ok(Box::new(simulate(&mut elves, usize::MAX)))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut elves = parse_elves(input);
+    simulate(&mut elves, usize::MAX)
 }
 
 #[test]
 fn test() {
     let input = "....#..\n..###.#\n#...#.#\n.#...##\n#.###..\n##.#.##\n.#..#..\n";
-    assert_solution!(Day23.part_one, input, "110");
-    assert_solution!(Day23.part_two, input, "20");
+    assert_solution!(part_one, input, "110");
+    assert_solution!(part_two, input, "20");
 }

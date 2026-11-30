@@ -2,31 +2,27 @@ use std::collections::HashMap;
 
 use aoc::*;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 7)]
-pub struct Day07;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let sizes = dir_sizes(input);
 
-impl Solution for Day07 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let sizes = dir_sizes(input);
+    let sum: usize = sizes.into_values().filter(|size| *size < 10_0000).sum();
 
-        let sum: usize = sizes.into_values().filter(|size| *size < 10_0000).sum();
+    sum
+}
 
-        Ok(Box::new(sum))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let sizes = dir_sizes(input);
+    let free = 70_000_000 - sizes.get(&vec!["/"]).unwrap_or(&0);
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let sizes = dir_sizes(input);
-        let free = 70_000_000 - sizes.get(&vec!["/"]).unwrap_or(&0);
+    
 
-        let smallest_dir_to_delete = dir_sizes(input)
-            .into_values()
-            .filter(|size| free + size >= 30_000_000)
-            .min()
-            .unwrap_or_default();
-
-        Ok(Box::new(smallest_dir_to_delete))
-    }
+    dir_sizes(input)
+        .into_values()
+        .filter(|size| free + size >= 30_000_000)
+        .min()
+        .unwrap_or_default()
 }
 
 fn dir_sizes(input: &str) -> HashMap<Vec<&str>, usize> {
@@ -76,6 +72,6 @@ $ ls
 8033020 d.log
 5626152 d.ext
 7214296 k";
-    assert_solution!(Day07.part_one, input, "95437");
-    assert_solution!(Day07.part_two, input, "24933642");
+    assert_solution!(part_one, input, "95437");
+    assert_solution!(part_two, input, "24933642");
 }

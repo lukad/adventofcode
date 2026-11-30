@@ -20,10 +20,6 @@ struct Valve<'a> {
     tunnels: Vec<u64>,
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 16)]
-pub struct Day16;
-
 struct State {
     start: u64,
     flows: HashMap<u64, u64>,
@@ -156,14 +152,14 @@ fn path_length(src: u64, dst: u64, tunnels: &HashMap<u64, Vec<u64>>) -> u8 {
     length
 }
 
-impl Solution for Day16 {
-    fn part_one(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(input, 30, 0)))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    solve(input, 30, 0)
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(input, 26, 1)))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    solve(input, 26, 1)
 }
 
 fn parse_line<'a>(i: &'a str) -> IResult<&'a str, Valve<'a>> {
@@ -205,6 +201,6 @@ Valve HH has flow rate=22; tunnel leads to valve GG
 Valve II has flow rate=0; tunnels lead to valves AA, JJ
 Valve JJ has flow rate=21; tunnel leads to valve II
 ";
-    assert_solution!(Day16.part_one, input, "1651");
-    assert_solution!(Day16.part_two, input, "1707");
+    assert_solution!(part_one, input, "1651");
+    assert_solution!(part_two, input, "1707");
 }

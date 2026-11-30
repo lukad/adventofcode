@@ -57,22 +57,18 @@ impl Op {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 11)]
-pub struct Day11;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    
 
-impl Solution for Day11 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let monkey_business = solve(input, 20, true);
+    solve(input, 20, true)
+}
 
-        Ok(Box::new(monkey_business))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let monkey_business = solve(input, 10_000, false);
-
-        Ok(Box::new(monkey_business))
-    }
+    solve(input, 10_000, false)
 }
 
 fn solve(input: &str, rounds: usize, relief: bool) -> u64 {
@@ -210,6 +206,6 @@ Monkey 3:
     If true: throw to monkey 0
     If false: throw to monkey 1
 ";
-    assert_solution!(Day11.part_one, input, "10605");
-    assert_solution!(Day11.part_two, input, "2713310158");
+    assert_solution!(part_one, input, "10605");
+    assert_solution!(part_two, input, "2713310158");
 }

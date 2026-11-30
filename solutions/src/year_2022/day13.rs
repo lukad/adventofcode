@@ -6,41 +6,37 @@ use nom::{
     multi::separated_list0, sequence::delimited,
 };
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 13)]
-pub struct Day13;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let packets = parse_packets(input).collect::<Vec<_>>();
 
-impl Solution for Day13 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let packets = parse_packets(input).collect::<Vec<_>>();
+    let in_right_order: usize = packets
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .enumerate()
+        .filter(|(_, packets)| packets[0] < packets[1])
+        .map(|(i, _)| i + 1)
+        .sum();
 
-        let in_right_order: usize = packets
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .enumerate()
-            .filter(|(_, packets)| packets[0] < packets[1])
-            .map(|(i, _)| i + 1)
-            .sum();
+    in_right_order
+}
 
-        Ok(Box::new(in_right_order))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let a = Packet::List(vec![Packet::List(vec![Packet::Int(2)])]);
+    let b = Packet::List(vec![Packet::List(vec![Packet::Int(6)])]);
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let a = Packet::List(vec![Packet::List(vec![Packet::Int(2)])]);
-        let b = Packet::List(vec![Packet::List(vec![Packet::Int(6)])]);
+    let dividers = [a.clone(), b.clone()];
 
-        let dividers = [a.clone(), b.clone()];
+    let mut packets = parse_packets(input).chain(dividers).collect::<Vec<_>>();
 
-        let mut packets = parse_packets(input).chain(dividers).collect::<Vec<_>>();
+    packets.sort();
 
-        packets.sort();
+    let pos1 = packets.iter().position(|p| p == &a).unwrap_or_default() + 1;
+    let pos2 = packets.iter().position(|p| p == &b).unwrap_or_default() + 1;
 
-        let pos1 = packets.iter().position(|p| p == &a).unwrap_or_default() + 1;
-        let pos2 = packets.iter().position(|p| p == &b).unwrap_or_default() + 1;
-
-        Ok(Box::new(pos1 * pos2))
-    }
+    pos1 * pos2
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -120,6 +116,6 @@ fn test() {
 [1,[2,[3,[4,[5,6,7]]]],8,9]
 [1,[2,[3,[4,[5,6,0]]]],8,9]
 ";
-    assert_solution!(Day13.part_one, input, "13");
-    assert_solution!(Day13.part_two, input, "140");
+    assert_solution!(part_one, input, "13");
+    assert_solution!(part_two, input, "140");
 }

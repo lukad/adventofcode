@@ -1,6 +1,10 @@
 use std::str::FromStr;
 
-pub use aoc_derive::Date;
+pub use aoc_derive::part;
+pub use std::fmt::Display;
+
+#[doc(hidden)]
+pub use inventory;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Part {
@@ -20,59 +24,115 @@ impl FromStr for Part {
     }
 }
 
-pub type Day = i32;
-pub type Year = i32;
-
-#[derive(Debug, PartialEq, Eq, Clone)]
-pub enum Error {
-    NotImplemented,
-    Other(String),
-}
-
-pub type AocResult = Result<Box<dyn std::fmt::Display>, Error>;
-
-pub trait Date {
-    fn year(&self) -> usize;
-    fn day(&self) -> usize;
-}
-
-pub trait Solution: Sync + std::fmt::Debug + Date {
-    fn solve(&self, input: &str, part: Part) -> AocResult {
-        match part {
-            Part::One => self.part_one(input),
-            Part::Two => self.part_two(input),
-        }
-    }
-
-    #[allow(unused_variables)]
-    fn part_one(&self, input: &str) -> AocResult {
-        Err(Error::NotImplemented)
-    }
-
-    #[allow(unused_variables)]
-    fn part_two(&self, input: &str) -> AocResult {
-        Err(Error::NotImplemented)
-    }
-}
-
+/// A single registered part of a puzzle. Created by `#[part(N)]`.
 #[derive(Debug)]
-pub struct NotImplemented;
-impl Solution for NotImplemented {}
-impl Date for NotImplemented {
-    fn year(&self) -> usize {
-        0
-    }
+pub struct Solver {
+    pub year: u16,
+    pub day: u8,
+    pub part: Part,
+    pub module: &'static str,
+    pub solve: fn(&str) -> String,
+}
 
-    fn day(&self) -> usize {
-        0
-    }
+inventory::collect!(Solver);
+
+/// All solvers registered with `#[part(N)]` anywhere in the binary.
+pub fn solvers() -> impl Iterator<Item = &'static Solver> {
+    inventory::iter::<Solver>.into_iter()
+}
+
+pub fn find(year: u16, day: u8, part: Part) -> Option<&'static Solver> {
+    solvers().find(|s| s.year == year && s.day == day && s.part == part)
 }
 
 #[macro_export]
 macro_rules! assert_solution(
-    ($solution:ident . $part:ident, $input:expr, $expected:expr) => {
-        assert_eq!($solution.$part($input).map(|x| x.to_string()), Ok($expected.to_string()));
+    ($part:ident, $input:expr, $expected:expr) => {
+        assert_eq!($part($input).to_string(), $expected.to_string());
     }
 );
 
-inventory::collect!(&'static dyn Solution);
+#[doc(hidden)]
+pub mod __private {
+    pub const fn year_from_module_path(path: &str) -> u16 {
+        match number_after_segment_prefix(path.as_bytes(), b"year_") {
+            Some(n) if n <= u16::MAX as u32 => n as u16,
+            _ => panic!("#[part] must be used in a module named like `year_2023::day01`"),
+        }
+    }
+
+    pub const fn day_from_module_path(path: &str) -> u8 {
+        match number_after_segment_prefix(path.as_bytes(), b"day") {
+            Some(n) if n >= 1 && n <= 25 => n as u8,
+            _ => panic!("#[part] must be used in a module named like `year_2023::day01`"),
+        }
+    }
+
+    const fn number_after_segment_prefix(path: &[u8], prefix: &[u8]) -> Option<u32> {
+        let mut start = 0;
+
+        while start < path.len() {
+            let mut end = start;
+            while end < path.len() && path[end] != b':' {
+                end += 1;
+            }
+
+            if let Some(n) = parse_segment(path, start, end, prefix) {
+                return Some(n);
+            }
+
+            start = end;
+            while start < path.len() && path[start] == b':' {
+                start += 1;
+            }
+        }
+        None
+    }
+
+    const fn parse_segment(path: &[u8], start: usize, end: usize, prefix: &[u8]) -> Option<u32> {
+        let digits_start = start + prefix.len();
+        if digits_start >= end {
+            return None;
+        }
+
+        let mut i = 0;
+        while i < prefix.len() {
+            if path[start + i] != prefix[i] {
+                return None;
+            }
+            i += 1;
+        }
+
+        let mut n: u32 = 0;
+        let mut i = digits_start;
+        while i < end {
+            let c = path[i];
+            if !c.is_ascii_digit() || n > 100_000 {
+                return None;
+            }
+            n = n * 10 + (c - b'0') as u32;
+            i += 1;
+        }
+        Some(n)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn parses_module_path() {
+            assert_eq!(year_from_module_path("solutions::year_2023::day12"), 2023);
+            assert_eq!(day_from_module_path("solutions::year_2023::day12"), 12);
+            assert_eq!(
+                day_from_module_path("solutions::year_2023::day01::inner"),
+                1
+            );
+            assert_eq!(
+                number_after_segment_prefix(b"solutions::daily::day7", b"day"),
+                Some(7)
+            );
+            assert_eq!(number_after_segment_prefix(b"solutions::day", b"day"), None);
+        }
+    }
+}

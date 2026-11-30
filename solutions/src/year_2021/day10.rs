@@ -25,37 +25,33 @@ fn check_parens(input: &str) -> (Vec<u64>, i32) {
     (stack, 0)
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 10)]
-pub struct Day10;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    
+    input.trim().lines().fold(0, |acc, line| {
+        let (_incomplete, error_score) = check_parens(line);
+        acc + error_score
+    })
+}
 
-impl Solution for Day10 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let result = input.trim().lines().fold(0, |acc, line| {
-            let (_incomplete, error_score) = check_parens(line);
-            acc + error_score
-        });
-        Ok(Box::new(result))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut scores = input
+        .trim()
+        .lines()
+        .filter_map(|line| {
+            let (missing, error_score) = check_parens(line);
+            if error_score == 0 {
+                Some(missing.into_iter().fold(0, |acc, x| acc * 5 + x))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<u64>>();
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut scores = input
-            .trim()
-            .lines()
-            .filter_map(|line| {
-                let (missing, error_score) = check_parens(line);
-                if error_score == 0 {
-                    Some(missing.into_iter().fold(0, |acc, x| acc * 5 + x))
-                } else {
-                    None
-                }
-            })
-            .collect::<Vec<u64>>();
+    scores.sort();
 
-        scores.sort();
-
-        Ok(Box::new(scores[scores.len() / 2]))
-    }
+    scores[scores.len() / 2]
 }
 
 #[test]
@@ -70,6 +66,6 @@ fn test() {
 [<(<(<(<{}))><([]([]()
 <{([([[(<>()){}]>(<<{{
 <{([{{}}[<[[[<>{}]]]>[]]";
-    assert_solution!(Day10.part_one, input, "26397");
-    assert_solution!(Day10.part_two, input, "288957");
+    assert_solution!(part_one, input, "26397");
+    assert_solution!(part_two, input, "288957");
 }

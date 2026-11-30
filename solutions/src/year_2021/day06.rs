@@ -41,23 +41,19 @@ fn solve(fish: Vec<u8>, days: usize) -> usize {
         .sum()
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 6)]
-pub struct Day06;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    solve(parse(input), 80)
+}
 
-impl Solution for Day06 {
-    fn part_one(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(parse(input), 80)))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(parse(input), 256)))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    solve(parse(input), 256)
 }
 
 #[test]
 fn test() {
     let input = "3,4,3,1,2";
-    assert_solution!(Day06.part_one, input, "5934");
-    assert_solution!(Day06.part_two, input, "26984457539");
+    assert_solution!(part_one, input, "5934");
+    assert_solution!(part_two, input, "26984457539");
 }

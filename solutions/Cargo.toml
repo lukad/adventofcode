@@ -9,7 +9,6 @@ edition = "2024"
 aoc = { path = "../aoc" }
 clap = { version = "4.6", features = ["derive"] }
 glam = "0.34"
-inventory = "0.3"
 ndarray = "0.17"
 nom = "8.0"
 parse-display = "0.11"
@@ -20,6 +19,7 @@ lazy_static = "1.5"
 hashbrown = "0.17"
 regex = "1.13"
 num = "0.4"
+automod = "1.0.17"
 
 [features]
 slow-tests = []

@@ -83,22 +83,18 @@ impl Octopi {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 11)]
-pub struct Day11;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let mut octopi = Octopi::parse(input);
+    
+    (0..100).map(|_| octopi.step()).sum::<usize>()
+}
 
-impl Solution for Day11 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let mut octopi = Octopi::parse(input);
-        let result = (0..100).map(|_| octopi.step()).sum::<usize>();
-        Ok(Box::new(result))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut octopi = Octopi::parse(input);
-        let result = (1..).find(|_| octopi.step() == 100).unwrap();
-        Ok(Box::new(result))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut octopi = Octopi::parse(input);
+    
+    (1..).find(|_| octopi.step() == 100).unwrap()
 }
 
 #[test]
@@ -113,6 +109,6 @@ fn test() {
 6882881134
 4846848554
 5283751526";
-    assert_solution!(Day11.part_one, input, "1656");
-    assert_solution!(Day11.part_two, input, "195");
+    assert_solution!(part_one, input, "1656");
+    assert_solution!(part_two, input, "195");
 }

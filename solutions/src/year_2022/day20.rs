@@ -1,9 +1,5 @@
 use aoc::*;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 20)]
-pub struct Day20;
-
 fn solve(input: &str, key: i64, rounds: usize) -> i64 {
     let mut nums = input
         .lines()
@@ -32,16 +28,16 @@ fn solve(input: &str, key: i64, rounds: usize) -> i64 {
     .sum()
 }
 
-impl Solution for Day20 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let result = solve(input, 1, 1);
-        Ok(Box::new(result))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    
+    solve(input, 1, 1)
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let result = solve(input, 811589153, 10);
-        Ok(Box::new(result))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    
+    solve(input, 811589153, 10)
 }
 
 #[test]
@@ -53,6 +49,6 @@ fn test() {
 -2
 0
 4";
-    assert_solution!(Day20.part_one, input, "3");
-    assert_solution!(Day20.part_two, input, "1623178306");
+    assert_solution!(part_one, input, "3");
+    assert_solution!(part_two, input, "1623178306");
 }

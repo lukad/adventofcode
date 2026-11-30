@@ -56,53 +56,49 @@ impl Cpu {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 10)]
-pub struct Day10;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let instructions = input.lines().filter_map(|line| line.parse::<Ins>().ok());
 
-impl Solution for Day10 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let instructions = input.lines().filter_map(|line| line.parse::<Ins>().ok());
+    let mut cpu = Cpu::new();
+    let mut sum = 0;
+    cpu.run(instructions, &mut |cpu| {
+        if cpu.cycles == 20 || (cpu.cycles > 20 && (cpu.cycles - 20) % 40 == 0) {
+            let ssi = cpu.x * cpu.cycles as i32;
+            sum += ssi;
+        }
+    });
 
-        let mut cpu = Cpu::new();
-        let mut sum = 0;
-        cpu.run(instructions, &mut |cpu| {
-            if cpu.cycles == 20 || (cpu.cycles > 20 && (cpu.cycles - 20) % 40 == 0) {
-                let ssi = cpu.x * cpu.cycles as i32;
-                sum += ssi;
-            }
-        });
+    sum
+}
 
-        Ok(Box::new(sum))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let instructions = input.lines().filter_map(|line| line.parse::<Ins>().ok());
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let instructions = input.lines().filter_map(|line| line.parse::<Ins>().ok());
+    let mut out = vec![];
+    let mut line = vec![];
+    let mut cpu = Cpu::new();
+    cpu.run(instructions, &mut |cpu| {
+        let pos = (cpu.cycles as i32 - 1) % 40;
+        if cpu.x - 1 <= pos && cpu.x + 1 >= pos {
+            line.push('#');
+        } else {
+            line.push('.');
+        }
+        if cpu.cycles > 0 && cpu.cycles % 40 == 0 {
+            out.push(line.clone());
+            line.clear();
+        }
+    });
 
-        let mut out = vec![];
-        let mut line = vec![];
-        let mut cpu = Cpu::new();
-        cpu.run(instructions, &mut |cpu| {
-            let pos = (cpu.cycles as i32 - 1) % 40;
-            if cpu.x - 1 <= pos && cpu.x + 1 >= pos {
-                line.push('#');
-            } else {
-                line.push('.');
-            }
-            if cpu.cycles > 0 && cpu.cycles % 40 == 0 {
-                out.push(line.clone());
-                line.clear();
-            }
-        });
+    
 
-        let output = out
-            .into_iter()
-            .map(|line| line.iter().collect())
-            .collect::<Vec<String>>()
-            .join("\n");
-
-        Ok(Box::new(output))
-    }
+    out
+        .into_iter()
+        .map(|line| line.iter().collect())
+        .collect::<Vec<String>>()
+        .join("\n")
 }
 
 #[test]
@@ -253,9 +249,9 @@ addx -11
 noop
 noop
 noop";
-    assert_solution!(Day10.part_one, input, "13140");
+    assert_solution!(part_one, input, "13140");
     assert_solution!(
-        Day10.part_two,
+        part_two,
         input,
         "##..##..##..##..##..##..##..##..##..##..
 ###...###...###...###...###...###...###.

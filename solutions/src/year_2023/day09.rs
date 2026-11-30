@@ -1,9 +1,5 @@
 use aoc::*;
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 9)]
-pub struct Day09;
-
 struct History {
     history: Vec<i64>,
 }
@@ -56,22 +52,22 @@ fn parse(input: &str) -> impl Iterator<Item = History> + '_ {
     })
 }
 
-impl Solution for Day09 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let histories = parse(input);
-        let sum = histories
-            .map(|history| history.extrapolate_forward())
-            .sum::<i64>();
-        Ok(Box::new(sum))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let histories = parse(input);
+    
+    histories
+        .map(|history| history.extrapolate_forward())
+        .sum::<i64>()
+}
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let histories = parse(input);
-        let sum = histories
-            .map(|history| history.extrapolate_backward())
-            .sum::<i64>();
-        Ok(Box::new(sum))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let histories = parse(input);
+    
+    histories
+        .map(|history| history.extrapolate_backward())
+        .sum::<i64>()
 }
 
 #[test]
@@ -80,6 +76,6 @@ fn test() {
     1 3 6 10 15 21
     10 13 16 21 30 45";
     // let input = "0 3 6 9 12 15";
-    // assert_solution!(Day09.part_one, input, "114");
-    assert_solution!(Day09.part_two, input, "2");
+    // assert_solution!(part_one, input, "114");
+    assert_solution!(part_two, input, "2");
 }

@@ -5,10 +5,6 @@ use glam::{IVec2, ivec2};
 
 struct Move(IVec2, i32);
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 9)]
-pub struct Day09;
-
 fn parse_move(s: &str) -> Move {
     let (dir, length) = s.split_at(1);
     let length = length.trim().parse().unwrap();
@@ -44,13 +40,14 @@ fn solve(input: &str, size: usize) -> usize {
     visited.len()
 }
 
-impl Solution for Day09 {
-    fn part_one(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(input, 2)))
-    }
-    fn part_two(&self, input: &str) -> AocResult {
-        Ok(Box::new(solve(input, 10)))
-    }
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    solve(input, 2)
+}
+
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    solve(input, 10)
 }
 
 #[test]
@@ -73,6 +70,6 @@ D 10
 L 25
 U 20
 ";
-    assert_solution!(Day09.part_one, input_1, "13");
-    assert_solution!(Day09.part_two, input_2, "36");
+    assert_solution!(part_one, input_1, "13");
+    assert_solution!(part_two, input_2, "36");
 }

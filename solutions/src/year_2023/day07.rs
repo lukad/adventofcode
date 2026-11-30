@@ -69,32 +69,28 @@ impl Hand {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 7)]
-pub struct Day07;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let sum: u32 = input
+        .lines()
+        .map(|l| Hand::parse(l, false))
+        .sorted()
+        .enumerate()
+        .map(|(rank, hand)| hand.bid * (rank as u32 + 1))
+        .sum();
+    sum
+}
 
-impl Solution for Day07 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let sum: u32 = input
-            .lines()
-            .map(|l| Hand::parse(l, false))
-            .sorted()
-            .enumerate()
-            .map(|(rank, hand)| hand.bid * (rank as u32 + 1))
-            .sum();
-        Ok(Box::new(sum))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let sum: u32 = input
-            .lines()
-            .map(|l| Hand::parse(l, true))
-            .sorted()
-            .enumerate()
-            .map(|(rank, hand)| hand.bid * (rank as u32 + 1))
-            .sum();
-        Ok(Box::new(sum))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let sum: u32 = input
+        .lines()
+        .map(|l| Hand::parse(l, true))
+        .sorted()
+        .enumerate()
+        .map(|(rank, hand)| hand.bid * (rank as u32 + 1))
+        .sum();
+    sum
 }
 
 #[test]
@@ -104,6 +100,6 @@ T55J5 684
 KK677 28
 KTJJT 220
 QQQJA 483";
-    assert_solution!(Day07.part_one, input, "6440");
-    assert_solution!(Day07.part_two, input, "5905");
+    assert_solution!(part_one, input, "6440");
+    assert_solution!(part_two, input, "5905");
 }

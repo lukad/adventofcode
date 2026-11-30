@@ -88,61 +88,57 @@ impl Chamber {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 17)]
-pub struct Day17;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let moves = input.chars().map_while(|c| match c {
+        '<' => Some(Move::Left),
+        '>' => Some(Move::Right),
+        _ => None,
+    });
 
-impl Solution for Day17 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let moves = input.chars().map_while(|c| match c {
-            '<' => Some(Move::Left),
-            '>' => Some(Move::Right),
-            _ => None,
-        });
+    let chamber = Chamber::new();
+    
 
-        let chamber = Chamber::new();
-        let x = chamber.simulate(moves, |_, rocks| rocks == 2022);
+    chamber.simulate(moves, |_, rocks| rocks == 2022)
+}
 
-        Ok(Box::new(x))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let moves = input.chars().map_while(|c| match c {
+        '<' => Some(Move::Left),
+        '>' => Some(Move::Right),
+        _ => None,
+    });
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let moves = input.chars().map_while(|c| match c {
-            '<' => Some(Move::Left),
-            '>' => Some(Move::Right),
-            _ => None,
-        });
+    let mut cache: HashMap<(usize, usize), (usize, i64)> = HashMap::new();
 
-        let mut cache: HashMap<(usize, usize), (usize, i64)> = HashMap::new();
+    
 
-        let x = Chamber::new().simulate(moves, |chamber, rocks| {
-            println!("{rocks}");
-            let state = (chamber.piece_id, chamber.mov_id);
-            let x = match cache.get(&state) {
-                None => false,
-                Some(&(last_rock_count, last_height)) => {
-                    let add_rocks = rocks - last_rock_count;
-                    let add_height = chamber.height - last_height;
-                    if (1000000000000 - rocks) % add_rocks == 0 {
-                        chamber.height +=
-                            (1000000000000 - rocks as i64) / add_rocks as i64 * add_height;
-                        true
-                    } else {
-                        false
-                    }
+    Chamber::new().simulate(moves, |chamber, rocks| {
+        println!("{rocks}");
+        let state = (chamber.piece_id, chamber.mov_id);
+        let x = match cache.get(&state) {
+            None => false,
+            Some(&(last_rock_count, last_height)) => {
+                let add_rocks = rocks - last_rock_count;
+                let add_height = chamber.height - last_height;
+                if (1000000000000 - rocks) % add_rocks == 0 {
+                    chamber.height +=
+                        (1000000000000 - rocks as i64) / add_rocks as i64 * add_height;
+                    true
+                } else {
+                    false
                 }
-            };
-            cache.insert(state, (rocks, chamber.height));
-            x
-        });
-
-        Ok(Box::new(x))
-    }
+            }
+        };
+        cache.insert(state, (rocks, chamber.height));
+        x
+    })
 }
 
 #[test]
 fn test() {
     let input = ">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>";
-    assert_solution!(Day17.part_one, input, "3068");
-    assert_solution!(Day17.part_two, input, "1514285714288");
+    assert_solution!(part_one, input, "3068");
+    assert_solution!(part_two, input, "1514285714288");
 }

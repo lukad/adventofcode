@@ -1,10 +1,6 @@
 use aoc::*;
 use ndarray::{Array2, s};
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 8)]
-pub struct Day08;
-
 fn check_visibility(x: usize, y: usize, forest: &Array2<u32>, visibility: &mut Array2<u32>) {
     let tree = forest[[y, x]];
     let up = s![..y, x];
@@ -39,27 +35,26 @@ fn parse_forest(input: &str) -> Result<Array2<u32>, ndarray::ShapeError> {
     Array2::from_shape_vec(shape, data)
 }
 
-impl Solution for Day08 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let forest = parse_forest(input).unwrap();
-        let shape = forest.shape();
-        let h = shape[0];
-        let w = shape[1];
-        let mut visibility = Array2::<u32>::ones([h, w]);
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let forest = parse_forest(input).unwrap();
+    let shape = forest.shape();
+    let h = shape[0];
+    let w = shape[1];
+    let mut visibility = Array2::<u32>::ones([h, w]);
 
-        for y in 1..(h - 1) {
-            for x in 1..(w - 1) {
-                check_visibility(x, y, &forest, &mut visibility);
-            }
+    for y in 1..(h - 1) {
+        for x in 1..(w - 1) {
+            check_visibility(x, y, &forest, &mut visibility);
         }
-
-        Ok(Box::new(visibility.sum()))
     }
+
+    visibility.sum()
 }
 
 #[test]
 fn test() {
     let input = "30373\n25512\n65332\n33549\n35390\n";
-    assert_solution!(Day08.part_one, input, "21");
-    // assert_solution!(Day08.part_two, input, "8");
+    assert_solution!(part_one, input, "21");
+    // assert_solution!(part_two, input, "8");
 }

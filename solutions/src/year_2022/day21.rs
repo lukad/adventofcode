@@ -10,52 +10,48 @@ use nom::{
 
 use aoc::*;
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 21)]
-pub struct Day21;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let monkeys = iterator(input, parse_row).collect::<HashMap<_, _>>();
 
-impl Solution for Day21 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let monkeys = iterator(input, parse_row).collect::<HashMap<_, _>>();
+    
 
-        let a = eval("root", &monkeys);
+    eval("root", &monkeys)
+}
 
-        Ok(Box::new(a))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut monkeys = iterator(input, parse_row).collect::<HashMap<_, _>>();
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut monkeys = iterator(input, parse_row).collect::<HashMap<_, _>>();
+    let root_job = match *monkeys.get("root").unwrap() {
+        Job::Num(_) => panic!(),
+        Job::Add(l, r) | Job::Sub(l, r) | Job::Mul(l, r) | Job::Div(l, r) => Job::Sub(r, l),
+    };
+    monkeys.insert("root", root_job);
 
-        let root_job = match *monkeys.get("root").unwrap() {
-            Job::Num(_) => panic!(),
-            Job::Add(l, r) | Job::Sub(l, r) | Job::Mul(l, r) | Job::Div(l, r) => Job::Sub(r, l),
-        };
-        monkeys.insert("root", root_job);
+    let mut lower = 0;
+    let mut upper = 0;
+    let mut human = 1;
 
-        let mut lower = 0;
-        let mut upper = 0;
-        let mut human = 1;
+    loop {
+        monkeys.insert("humn", Job::Num(human));
+        let root = eval("root", &monkeys);
 
-        loop {
-            monkeys.insert("humn", Job::Num(human));
-            let root = eval("root", &monkeys);
+        // dbg!((upper, lower, human, root));
+        if root == 0 {
+            return human - 1;
+        }
 
-            // dbg!((upper, lower, human, root));
-            if root == 0 {
-                return Ok(Box::new(human - 1));
-            }
+        if root < 0 {
+            lower = human;
+        } else {
+            upper = human;
+        }
 
-            if root < 0 {
-                lower = human;
-            } else {
-                upper = human;
-            }
-
-            if lower == 0 || upper == 0 {
-                human *= 2;
-            } else {
-                human = (lower + upper) / 2;
-            }
+        if lower == 0 || upper == 0 {
+            human *= 2;
+        } else {
+            human = (lower + upper) / 2;
         }
     }
 }
@@ -148,6 +144,6 @@ pppw: cczh / lfqf
 lgvd: ljgn * ptdq
 drzm: hmdt - zczc
 hmdt: 32";
-    assert_solution!(Day21.part_one, input, "152");
-    assert_solution!(Day21.part_two, input, "301");
+    assert_solution!(part_one, input, "152");
+    assert_solution!(part_two, input, "301");
 }

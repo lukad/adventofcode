@@ -38,33 +38,29 @@ impl Game {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2023, day = 2)]
-pub struct Day02;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let mut sum = 0;
 
-impl Solution for Day02 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let mut sum = 0;
-
-        for line in input.lines() {
-            let game = Game::parse(line);
-            if game.red <= 12 && game.green <= 13 && game.blue <= 14 {
-                sum += game.id;
-            }
+    for line in input.lines() {
+        let game = Game::parse(line);
+        if game.red <= 12 && game.green <= 13 && game.blue <= 14 {
+            sum += game.id;
         }
-
-        Ok(Box::new(sum))
     }
 
-    fn part_two(&self, input: &str) -> AocResult {
-        let mut sum = 0;
+    sum
+}
 
-        for line in input.lines() {
-            sum += Game::parse(line).power();
-        }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let mut sum = 0;
 
-        Ok(Box::new(sum))
+    for line in input.lines() {
+        sum += Game::parse(line).power();
     }
+
+    sum
 }
 
 #[test]
@@ -74,6 +70,6 @@ Game 2: 1 blue, 2 green; 3 green, 4 blue, 1 red; 1 green, 1 blue
 Game 3: 8 green, 6 blue, 20 red; 5 blue, 4 red, 13 green; 5 green, 1 red
 Game 4: 1 green, 3 red, 6 blue; 3 green, 6 red; 3 green, 15 blue, 14 red
 Game 5: 6 red, 1 blue, 3 green; 2 blue, 1 red, 2 green";
-    assert_solution!(Day02.part_one, input, "8");
-    assert_solution!(Day02.part_two, input, "2286");
+    assert_solution!(part_one, input, "8");
+    assert_solution!(part_two, input, "2286");
 }

@@ -77,19 +77,14 @@ impl Display for Snafu {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2022, day = 25)]
-pub struct Day25;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let sum: Snafu = input
+        .lines()
+        .map(|line| line.parse::<Snafu>().unwrap())
+        .sum();
 
-impl Solution for Day25 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let sum: Snafu = input
-            .lines()
-            .map(|line| line.parse::<Snafu>().unwrap())
-            .sum();
-
-        Ok(Box::new(sum))
-    }
+    sum
 }
 
 #[test]
@@ -108,5 +103,5 @@ fn test() {
 1=
 122
 ";
-    assert_solution!(Day25.part_one, input, "2=-1=0");
+    assert_solution!(part_one, input, "2=-1=0");
 }

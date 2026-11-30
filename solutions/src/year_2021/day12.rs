@@ -65,20 +65,16 @@ impl<'a> System<'a> {
     }
 }
 
-#[derive(Debug, Date)]
-#[date(year = 2021, day = 12)]
-pub struct Day12;
+#[part(1)]
+fn part_one(input: &str) -> impl Display {
+    let system = System::from(input);
+    system.find_paths(false)
+}
 
-impl Solution for Day12 {
-    fn part_one(&self, input: &str) -> AocResult {
-        let system = System::from(input);
-        Ok(Box::new(system.find_paths(false)))
-    }
-
-    fn part_two(&self, input: &str) -> AocResult {
-        let system = System::from(input);
-        Ok(Box::new(system.find_paths(true)))
-    }
+#[part(2)]
+fn part_two(input: &str) -> impl Display {
+    let system = System::from(input);
+    system.find_paths(true)
 }
 
 #[test]
@@ -93,6 +89,6 @@ HN-end
 kj-sa
 kj-HN
 kj-dc";
-    assert_solution!(Day12.part_one, input, "19");
-    assert_solution!(Day12.part_two, input, "103");
+    assert_solution!(part_one, input, "19");
+    assert_solution!(part_two, input, "103");
 }
