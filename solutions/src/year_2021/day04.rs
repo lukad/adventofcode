@@ -67,14 +67,8 @@ impl Board {
         }
 
         for row in 0..5 {
-            let mut marked = 0;
-            for col in 0..5 {
-                if self.cells[col][row].marked() {
-                    marked += 1;
-                }
-                if marked == 5 {
-                    return true;
-                }
+            if self.cells.iter().all(|col| col[row].marked()) {
+                return true;
             }
         }
 

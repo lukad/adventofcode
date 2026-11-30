@@ -15,7 +15,9 @@ impl Solution for Day13 {
         let packets = parse_packets(input).collect::<Vec<_>>();
 
         let in_right_order: usize = packets
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .enumerate()
             .filter(|(_, packets)| packets[0] < packets[1])
             .map(|(i, _)| i + 1)

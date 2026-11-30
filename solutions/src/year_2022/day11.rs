@@ -32,7 +32,7 @@ struct Test {
 impl Test {
     #[inline(always)]
     fn eval(&self, old: u64) -> usize {
-        match old % self.divisor == 0 {
+        match old.is_multiple_of(self.divisor) {
             true => self.if_true,
             false => self.if_false,
         }

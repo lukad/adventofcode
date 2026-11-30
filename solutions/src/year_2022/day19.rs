@@ -151,25 +151,25 @@ fn dfs(state: &State, bp: &Blueprint, current: u8, max: &mut u8, cache: &mut Cac
 
     let mut best = 0;
 
-    if let Some(minutes) = state.time_to_build_geode_bot(bp) {
-        if minutes < state.time_left {
-            let mut next_state = state.clone();
-            next_state.simulate(minutes);
-            next_state.build_geode_bot(bp);
-            let new_score = next_state.time_left;
-            best = dfs(&next_state, bp, current + new_score, &mut best, cache) + new_score;
-        }
+    if let Some(minutes) = state.time_to_build_geode_bot(bp)
+        && minutes < state.time_left
+    {
+        let mut next_state = state.clone();
+        next_state.simulate(minutes);
+        next_state.build_geode_bot(bp);
+        let new_score = next_state.time_left;
+        best = dfs(&next_state, bp, current + new_score, &mut best, cache) + new_score;
     }
 
-    if bp.geode_robot_cost.1 > state.obsidian_bots && state.time_left >= 3 {
-        if let Some(minutes) = state.time_to_build_obsidian_bot(bp) {
-            if minutes < state.time_left {
-                let mut next_state = state.clone();
-                next_state.simulate(minutes);
-                next_state.build_obsidian_bot(bp);
-                best = best.max(dfs(&next_state, bp, current, &mut best, cache));
-            }
-        }
+    if bp.geode_robot_cost.1 > state.obsidian_bots
+        && state.time_left >= 3
+        && let Some(minutes) = state.time_to_build_obsidian_bot(bp)
+        && minutes < state.time_left
+    {
+        let mut next_state = state.clone();
+        next_state.simulate(minutes);
+        next_state.build_obsidian_bot(bp);
+        best = best.max(dfs(&next_state, bp, current, &mut best, cache));
     }
 
     if bp.obsidian_cost.1 > state.clay_bots && state.time_left >= 4 {

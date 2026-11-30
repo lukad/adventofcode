@@ -89,7 +89,7 @@ fn solve(input: &str, initial_mins_left: u8, elephants: u8) -> u64 {
     let mut flows = HashMap::default();
     let mut ids = HashMap::new();
 
-    let mut valves: Vec<_> = iterator(input, parse_line).into_iter().collect();
+    let mut valves: Vec<_> = iterator(input, parse_line).collect();
     valves.sort_by_key(|v| v.name);
 
     for (i, valve) in valves.iter_mut().enumerate() {
@@ -166,7 +166,7 @@ impl Solution for Day16 {
     }
 }
 
-fn parse_line(i: &str) -> IResult<&str, Valve> {
+fn parse_line<'a>(i: &'a str) -> IResult<&'a str, Valve<'a>> {
     let (i, name) = preceded(tag("Valve "), take(2usize)).parse(i)?;
     let id = u64::from_str_radix(name, 36).unwrap();
     let (i, rate) = preceded(tag(" has flow rate="), character::complete::u64).parse(i)?;

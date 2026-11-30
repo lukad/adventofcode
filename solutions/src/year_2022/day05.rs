@@ -61,7 +61,7 @@ impl Solution for Day05 {
 
 fn fun_name(input: &str) -> (Vec<Instruction>, Vec<Vec<char>>) {
     let lines = input.lines().collect::<Vec<_>>();
-    let partition_point = lines.as_slice().partition_point(|line| line.is_empty());
+    let partition_point = lines.partition_point(|line| line.is_empty());
     let (crates, instructions) = lines.split_at(partition_point);
     let stacks = crates[0..crates.len() - 2]
         .iter()

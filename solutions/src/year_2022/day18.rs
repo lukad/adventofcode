@@ -29,7 +29,7 @@ pub struct Day18;
 impl Solution for Day18 {
     fn part_one(&self, input: &str) -> AocResult {
         let mut cubes = HashSet::new();
-        for cube in iterator(input, parse_cube).into_iter() {
+        for cube in iterator(input, parse_cube) {
             cubes.insert(cube);
         }
 
@@ -51,7 +51,7 @@ impl Solution for Day18 {
         let mut max_y = 0;
         let mut max_z = 0;
 
-        for cube in iterator(input, parse_cube).into_iter() {
+        for cube in iterator(input, parse_cube) {
             max_x = max_x.max(cube.x);
             max_y = max_y.max(cube.y);
             max_z = max_z.max(cube.z);

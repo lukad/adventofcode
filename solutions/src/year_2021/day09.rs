@@ -71,10 +71,12 @@ impl HeightMap {
                 let value = &self.map[&(x, y)];
                 for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
                     let other_coord = (x + dx, y + dy);
-                    if let Some(other) = self.map.get(&other_coord) {
-                        if other > value && other != &9 && basin.insert(other_coord) {
-                            fill.push(other_coord);
-                        }
+                    if let Some(other) = self.map.get(&other_coord)
+                        && other > value
+                        && other != &9
+                        && basin.insert(other_coord)
+                    {
+                        fill.push(other_coord);
                     }
                 }
             }

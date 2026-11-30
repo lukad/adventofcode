@@ -146,8 +146,8 @@ fn parse_valley(input: &str) -> Valley {
             };
             row.push(cell);
         }
-        cells.push(row);
-        row = vec![];
+        cells.push(row.clone());
+        row.clear();
     }
 
     let width = cells.first().unwrap().len();

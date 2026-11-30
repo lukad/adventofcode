@@ -29,7 +29,7 @@ impl Octopi {
         let data = input
             .trim()
             .lines()
-            .flat_map(|line| line.bytes().map(|c| (c - b'0')))
+            .flat_map(|line| line.bytes().map(|c| c - b'0'))
             .collect::<Vec<u8>>();
         Self { data }
     }
