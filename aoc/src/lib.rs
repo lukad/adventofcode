@@ -12,6 +12,15 @@ pub enum Part {
     Two,
 }
 
+impl Display for Part {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::One => f.write_str("1"),
+            Self::Two => f.write_str("2"),
+        }
+    }
+}
+
 impl FromStr for Part {
     type Err = String;
 

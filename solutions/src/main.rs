@@ -6,49 +6,120 @@ mod util;
 
 use aoc::*;
 use clap::Parser;
-use std::{io::Read, path::PathBuf, process::exit, str::FromStr, time::Instant};
+use jiff::{
+    Timestamp,
+    tz::{self, TimeZone},
+};
+use std::{
+    io::Read,
+    path::{Path, PathBuf},
+    process::exit,
+    time::Instant,
+};
 
 #[derive(Debug, Parser)]
 #[clap(author = "Luka Dornhecker")]
 struct Opts {
+    /// Defaults to the current year
     #[clap(short, long)]
-    year: u16,
+    year: Option<u16>,
+    /// Defaults to today during December
     #[clap(short, long)]
-    day: u8,
+    day: Option<u8>,
+    /// Runs every solved part when omitted
     #[clap(short, long)]
-    part: Part,
+    part: Option<Part>,
     #[clap(short, long)]
     bench: bool,
-    input: PathBuf,
+    /// Input file, or `-` for stdin. Defaults to inputs/YEAR/DAY.txt
+    input: Option<PathBuf>,
 }
 
 fn main() {
     let opts = Opts::parse();
 
-    let Some(solver) = aoc::find(opts.year, opts.day, opts.part) else {
-        eprintln!(
-            "No solution for {} day {} part {:?}",
-            opts.year, opts.day, opts.part
-        );
-        exit(1);
+    let today = Timestamp::now()
+        .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))
+        .date();
+    let year = opts.year.unwrap_or(today.year() as u16);
+    let day = opts.day.unwrap_or_else(|| {
+        if today.month() == 12 && today.day() <= 25 {
+            today.day() as u8
+        } else {
+            fail("No puzzle today, pass the day with -d")
+        }
+    });
+
+    if opts.year.is_none() || opts.day.is_none() {
+        eprintln!("{year} day {day}");
+    }
+
+    let solvers: Vec<&Solver> = match opts.part {
+        Some(part) => match aoc::find(year, day, part) {
+            Some(solver) => vec![solver],
+            None => fail(&format!("No solution for {year} day {day} part {part}")),
+        },
+        None => [Part::One, Part::Two]
+            .into_iter()
+            .filter_map(|part| aoc::find(year, day, part))
+            .collect(),
     };
-
-    let mut input = String::new();
-    if opts.input == PathBuf::from_str("-").unwrap() {
-        std::io::stdin().read_to_string(&mut input).unwrap();
-    } else {
-        input = std::fs::read_to_string(opts.input).unwrap();
+    if solvers.is_empty() {
+        fail(&format!("No solution for {year} day {day}"));
     }
 
-    let start = Instant::now();
-    let output = (solver.solve)(&input);
-    let took = Instant::now().duration_since(start);
+    let input = read_input(opts.input, year, day);
 
-    println!("{}", output);
+    for solver in solvers {
+        let start = Instant::now();
+        let output = (solver.solve)(&input);
+        let took = start.elapsed();
 
-    if opts.bench {
-        eprintln!("Took {:?}", took);
+        if opts.part.is_some() {
+            println!("{output}");
+        } else if output.contains('\n') {
+            println!("Part {}:\n{output}", solver.part);
+        } else {
+            println!("Part {}: {output}", solver.part);
+        }
+
+        if opts.bench {
+            eprintln!("Took {took:?}");
+        }
     }
+}
+
+fn read_input(path: Option<PathBuf>, year: u16, day: u8) -> String {
+    let path = path.unwrap_or_else(|| {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("solutions lives inside the workspace")
+            .join("inputs")
+            .join(year.to_string())
+            .join(format!("{day:02}.txt"))
+    });
+
+    if path == Path::new("-") {
+        let mut input = String::new();
+        if let Err(e) = std::io::stdin().read_to_string(&mut input) {
+            fail(&format!("Could not read stdin: {e}"));
+        }
+        return input;
+    }
+
+    std::fs::read_to_string(&path).unwrap_or_else(|e| {
+        let hint = if path.exists() {
+            String::new()
+        } else {
+            format!("\nRun `cargo aoc fetch {year} {day}` to download it")
+        };
+        fail(&format!("Could not read {}: {e}{hint}", path.display()))
+    })
+}
+
+fn fail(message: &str) -> ! {
+    eprintln!("{message}");
+    exit(1);
 }
 
 #[test]
@@ -57,7 +128,7 @@ fn solvers_are_unique() {
     for s in aoc::solvers() {
         assert!(
             seen.insert((s.year, s.day, s.part as u8)),
-            "{} registers part {:?} more than once",
+            "{} registers part {} more than once",
             s.module,
             s.part
         );

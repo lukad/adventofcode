@@ -2,6 +2,8 @@
 name = "solutions"
 version = "0.1.0"
 edition = "2024"
+default-run = "solutions"
+
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -20,6 +22,7 @@ hashbrown = "0.17"
 regex = "1.13"
 num = "0.4"
 automod = "1.0.17"
+jiff = "1.0.3"
 
 [features]
 slow-tests = []
