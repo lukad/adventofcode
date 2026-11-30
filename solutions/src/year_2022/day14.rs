@@ -3,12 +3,12 @@ use std::collections::BTreeSet;
 use aoc::*;
 use itertools::Itertools;
 use nom::{
+    Finish, IResult, Parser,
     bytes::complete::tag,
     character::complete::newline,
     combinator::eof,
     multi::separated_list1,
     sequence::{preceded, terminated},
-    Finish, IResult,
 };
 
 #[derive(Debug, Date)]
@@ -117,11 +117,11 @@ fn parse_point(i: &str) -> IResult<&str, (i32, i32)> {
 }
 
 fn parse_path(i: &str) -> IResult<&str, Vec<(i32, i32)>> {
-    separated_list1(tag(" -> "), parse_point)(i)
+    separated_list1(tag(" -> "), parse_point).parse(i)
 }
 
 fn parse_paths(i: &str) -> IResult<&str, Vec<Vec<(i32, i32)>>> {
-    terminated(separated_list1(newline, parse_path), preceded(newline, eof))(i)
+    terminated(separated_list1(newline, parse_path), preceded(newline, eof)).parse(i)
 }
 
 #[test]

@@ -1,11 +1,11 @@
 use aoc::*;
 use glam::IVec2;
 use nom::{
+    Finish, IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     combinator::{map, value},
     multi::many1,
-    Finish, IResult,
 };
 
 #[derive(Debug, Date)]
@@ -24,7 +24,8 @@ fn parse_moves(input: &str) -> IResult<&str, Vec<Move>> {
         value(Move::Left, tag("L")),
         value(Move::Right, tag("R")),
         map(nom::character::complete::i32, Move::Forward),
-    )))(input)
+    )))
+    .parse(input)
 }
 
 impl Solution for Day22 {

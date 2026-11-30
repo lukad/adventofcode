@@ -4,9 +4,9 @@ use aoc::*;
 use glam::IVec3;
 use hashbrown::HashSet;
 use nom::{
+    IResult,
     character::complete::{char, multispace0},
     combinator::iterator,
-    IResult,
 };
 
 #[inline(always)]

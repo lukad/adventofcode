@@ -1,9 +1,9 @@
 use aoc::*;
 use nom::{
+    IResult, Parser,
     character::{complete::multispace1, streaming::char},
     combinator::{iterator, map},
     sequence::{separated_pair, terminated},
-    IResult,
 };
 
 #[derive(Debug, Date)]
@@ -30,7 +30,8 @@ fn pair(i: &str) -> IResult<&str, [i32; 4]> {
     map(
         separated_pair(range, char(','), range),
         |((a, b), (c, d))| [a, b, c, d],
-    )(i)
+    )
+    .parse(i)
 }
 
 fn range(i: &str) -> IResult<&str, (i32, i32)> {
@@ -38,7 +39,8 @@ fn range(i: &str) -> IResult<&str, (i32, i32)> {
         nom::character::complete::i32,
         char('-'),
         nom::character::complete::i32,
-    )(i)
+    )
+    .parse(i)
 }
 
 #[test]

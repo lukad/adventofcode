@@ -1,6 +1,6 @@
 [workspace]
 members = ["solutions", "aoc", "aoc_derive"]
-resolver = "2"
+resolver = "3"
 
 [profile.release]
 lto = "thin"

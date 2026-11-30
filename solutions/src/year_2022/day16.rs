@@ -2,13 +2,13 @@ use aoc::*;
 use hashbrown::HashMap;
 // use fnv::FnvHashMap as HashMap;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take},
     character::{self, complete::newline},
     combinator::{iterator, map},
     multi::separated_list1,
     sequence::preceded,
-    IResult,
 };
 use pathfinding::prelude::dijkstra;
 
@@ -167,17 +167,19 @@ impl Solution for Day16 {
 }
 
 fn parse_line(i: &str) -> IResult<&str, Valve> {
-    let (i, name) = preceded(tag("Valve "), take(2usize))(i)?;
+    let (i, name) = preceded(tag("Valve "), take(2usize)).parse(i)?;
     let id = u64::from_str_radix(name, 36).unwrap();
-    let (i, rate) = preceded(tag(" has flow rate="), character::complete::u64)(i)?;
+    let (i, rate) = preceded(tag(" has flow rate="), character::complete::u64).parse(i)?;
     let (i, _) = alt((
         tag("; tunnels lead to valves "),
         tag("; tunnel leads to valve "),
-    ))(i)?;
+    ))
+    .parse(i)?;
     let (i, tunnels) = separated_list1(
         tag(", "),
         map(take(2usize), |id| u64::from_str_radix(id, 36).unwrap()),
-    )(i)?;
+    )
+    .parse(i)?;
     let (i, _) = newline(i)?;
     Ok((
         i,

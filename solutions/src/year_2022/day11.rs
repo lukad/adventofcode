@@ -2,6 +2,7 @@ use std::{cmp::Reverse, collections::VecDeque};
 
 use aoc::*;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::{
@@ -11,7 +12,6 @@ use nom::{
     combinator::{eof, map, value},
     multi::separated_list1,
     sequence::{delimited, preceded, terminated},
-    IResult,
 };
 
 #[derive(Debug)]
@@ -112,11 +112,12 @@ pub fn parse_monkeys(i: &str) -> IResult<&str, Vec<Monkey>> {
     terminated(
         separated_list1(tag("\n\n"), parse_monkey),
         preceded(multispace0, eof),
-    )(i)
+    )
+    .parse(i)
 }
 
 pub fn parse_monkey(i: &str) -> IResult<&str, Monkey> {
-    let (i, _id) = delimited(tag("Monkey "), nom::character::complete::u64, tag(":"))(i)?;
+    let (i, _id) = delimited(tag("Monkey "), nom::character::complete::u64, tag(":")).parse(i)?;
     let (i, _) = multispace1(i)?;
     let (i, items) = items(i)?;
     let (i, _) = multispace1(i)?;
@@ -141,7 +142,8 @@ fn items(i: &str) -> Result<(&str, VecDeque<u64>), nom::Err<nom::error::Error<&s
             separated_list1(tag(", "), nom::character::complete::u64),
             |items| items.into(),
         ),
-    )(i)
+    )
+    .parse(i)
 }
 
 fn operation(i: &str) -> IResult<&str, Op> {
@@ -150,21 +152,24 @@ fn operation(i: &str) -> IResult<&str, Op> {
     let add = map(preceded(tag("+ "), character::complete::u64), Op::Add);
     let mul = map(preceded(tag("* "), character::complete::u64), Op::Mul);
     let mul_old = value(Op::MulOld, tag("* old"));
-    alt((add, mul, mul_old))(i)
+    alt((add, mul, mul_old)).parse(i)
 }
 
 fn parse_test(i: &str) -> IResult<&str, Test> {
-    let (i, divisor) = preceded(tag("Test: divisible by "), nom::character::complete::u64)(i)?;
+    let (i, divisor) =
+        preceded(tag("Test: divisible by "), nom::character::complete::u64).parse(i)?;
     let (i, _) = multispace1(i)?;
     let (i, if_true) = preceded(
         tag("If true: throw to monkey "),
         map(nom::character::complete::u64, |x| x as _),
-    )(i)?;
+    )
+    .parse(i)?;
     let (i, _) = multispace1(i)?;
     let (i, if_false) = preceded(
         tag("If false: throw to monkey "),
         map(nom::character::complete::u64, |x| x as _),
-    )(i)?;
+    )
+    .parse(i)?;
     Ok((
         i,
         Test {

@@ -2,8 +2,8 @@ use std::cmp::Ordering;
 
 use aoc::*;
 use nom::{
-    branch::alt, character::complete::char, combinator::map, multi::separated_list0,
-    sequence::delimited, IResult,
+    IResult, Parser, branch::alt, character::complete::char, combinator::map,
+    multi::separated_list0, sequence::delimited,
 };
 
 #[derive(Debug, Date)]
@@ -88,7 +88,8 @@ fn parse_packet(input: &str) -> IResult<&str, Packet> {
             ),
             Packet::List,
         ),
-    ))(input)
+    ))
+    .parse(input)
 }
 
 #[test]

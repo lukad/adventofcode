@@ -1,11 +1,11 @@
 use aoc::*;
 use nom::{
+    Finish, IResult, Parser,
     bytes::complete::tag,
     character::complete::{multispace0, newline},
     combinator::eof,
     multi::separated_list1,
     sequence::{preceded, terminated},
-    Finish, IResult,
 };
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 
@@ -90,13 +90,14 @@ fn distance(ax: i64, ay: i64, bx: i64, by: i64) -> i64 {
 }
 
 fn parse_row(i: &str) -> IResult<&str, (Pos, Pos)> {
-    let (i, x1) = preceded(tag("Sensor at x="), nom::character::complete::i64)(i)?;
-    let (i, y1) = preceded(tag(", y="), nom::character::complete::i64)(i)?;
+    let (i, x1) = preceded(tag("Sensor at x="), nom::character::complete::i64).parse(i)?;
+    let (i, y1) = preceded(tag(", y="), nom::character::complete::i64).parse(i)?;
     let (i, x2) = preceded(
         tag(": closest beacon is at x="),
         nom::character::complete::i64,
-    )(i)?;
-    let (i, y2) = preceded(tag(", y="), nom::character::complete::i64)(i)?;
+    )
+    .parse(i)?;
+    let (i, y2) = preceded(tag(", y="), nom::character::complete::i64).parse(i)?;
     Ok((i, ((x1, y1), (x2, y2))))
 }
 
@@ -104,7 +105,8 @@ fn parse_report(i: &str) -> IResult<&str, Vec<(Pos, Pos)>> {
     terminated(
         separated_list1(newline, parse_row),
         preceded(multispace0, eof),
-    )(i)
+    )
+    .parse(i)
 }
 
 #[test]

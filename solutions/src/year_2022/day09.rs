@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use aoc::*;
-use glam::{ivec2, IVec2};
+use glam::{IVec2, ivec2};
 
 struct Move(IVec2, i32);
 

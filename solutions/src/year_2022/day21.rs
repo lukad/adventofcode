@@ -1,11 +1,11 @@
 use hashbrown::HashMap;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, multispace0},
     combinator::{iterator, map},
-    IResult,
-    sequence::{preceded, tuple},
+    sequence::preceded,
 };
 
 use aoc::*;
@@ -88,38 +88,39 @@ fn parse_job(i: &str) -> IResult<&str, Job<'_>> {
             Job::Num,
         ),
         map(
-            tuple((
+            (
                 preceded(multispace0, alpha1),
                 tag(" +"),
                 preceded(multispace0, alpha1),
-            )),
+            ),
             |(l, _, r)| Job::Add(l, r),
         ),
         map(
-            tuple((
+            (
                 preceded(multispace0, alpha1),
                 tag(" -"),
                 preceded(multispace0, alpha1),
-            )),
+            ),
             |(l, _, r)| Job::Sub(l, r),
         ),
         map(
-            tuple((
+            (
                 preceded(multispace0, alpha1),
                 tag(" *"),
                 preceded(multispace0, alpha1),
-            )),
+            ),
             |(l, _, r)| Job::Mul(l, r),
         ),
         map(
-            tuple((
+            (
                 preceded(multispace0, alpha1),
                 tag(" /"),
                 preceded(multispace0, alpha1),
-            )),
+            ),
             |(l, _, r)| Job::Div(l, r),
         ),
-    ))(i)
+    ))
+    .parse(i)
 }
 
 fn parse_row(i: &str) -> IResult<&str, (&str, Job<'_>)> {

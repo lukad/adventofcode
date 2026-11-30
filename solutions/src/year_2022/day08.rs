@@ -1,5 +1,5 @@
 use aoc::*;
-use ndarray::{s, Array2};
+use ndarray::{Array2, s};
 
 #[derive(Debug, Date)]
 #[date(year = 2022, day = 8)]
