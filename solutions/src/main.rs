@@ -1,6 +1,7 @@
 mod year_2021;
 mod year_2022;
 mod year_2023;
+mod year_2026;
 
 mod util;
 
